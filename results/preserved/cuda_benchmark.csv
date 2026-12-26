@@ -1,0 +1,5 @@
+size,cpu_ms,gpu_naive_kernel_ms,gpu_naive_total_ms,gpu_tiled_kernel_ms,gpu_tiled_total_ms,speedup_tiled_kernel,speedup_tiled_total,gpu
+256,15.5794,0.124704,0.346048,0.126112,0.337312,123.5,46.2,RTX 3050 6GB Laptop
+512,69.6766,0.322816,0.966592,0.42496,1.40355,164.0,49.6,RTX 3050 6GB Laptop
+1024,332.321,1.15232,3.80333,1.18317,3.53296,280.9,94.1,RTX 3050 6GB Laptop
+2048,1705.88,4.3761,13.3682,4.60906,13.1839,370.1,129.4,RTX 3050 6GB Laptop

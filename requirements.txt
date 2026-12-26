@@ -1,0 +1,10 @@
+numpy
+opencv-python
+scikit-learn
+flask
+joblib
+torch
+torchvision
+pandas
+matplotlib
+jupyter
