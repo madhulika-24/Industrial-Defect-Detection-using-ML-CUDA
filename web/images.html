@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101716">
+  <title>Test Image Gallery · Hybrid Industrial Defect Detection</title>
+  <link rel="stylesheet" href="site-assets/site.css">
+  <style>
+    .atlas-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px; align-items: end; padding: 64px 0 38px; }
+    .atlas-hero h1 { max-width: 780px; margin: 13px 0 0; font-size: clamp(2.7rem, 5.7vw, 5rem); }
+    .atlas-hero h1 em { color: var(--lime); font-style: normal; }
+    .atlas-hero p { max-width: 500px; margin: 0 0 5px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
+    .atlas-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 23px; }
+    .atlas-meta span { padding: 8px 11px; border: 1px solid #46614e; border-radius: 999px; color: var(--mint); background: #1c2c24; font-size: .72rem; font-weight: 750; }
+    .case-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .case-card { min-width: 0; overflow: hidden; padding: 0; border: 1px solid #42544b; border-radius: 15px; background: #1b2823; color: var(--ink); cursor: pointer; font: inherit; text-align: left; transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .case-card:hover, .case-card:focus-visible { transform: translateY(-4px); border-color: var(--mint); outline: none; box-shadow: 0 14px 28px #0005; }
+    .case-card[aria-pressed="true"] { border-color: var(--lime); box-shadow: 0 0 0 2px #d9f36a33; }
+    .case-card img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; }
+    .case-card-copy { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 14px; }
+    .case-card-copy strong, .case-card-copy small { display: block; }
+    .case-card-copy strong { font-size: .95rem; }
+    .case-card-copy small { margin-top: 4px; color: var(--faint); font-size: .69rem; }
+    .case-tag { flex: 0 0 auto; padding: 6px 8px; border-radius: 999px; color: #1c2518; background: var(--lime); font-size: .62rem; font-weight: 800; letter-spacing: .04em; }
+    .case-tag.normal { background: var(--lavender); }
+    .atlas-inspector { margin: 67px 0 55px; }
+    .atlas-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 24px; padding: 19px; border: 1px solid #536956; border-radius: 19px; background: linear-gradient(135deg, #203029, #1a202b); }
+    .atlas-stage .reveal { width: 100%; max-width: 620px; margin: auto; }
+    .atlas-panel { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 10px 4px; }
+    .atlas-panel h3 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.06; letter-spacing: -.045em; }
+    .atlas-panel h3 span { color: var(--lavender); }
+    .atlas-panel > p:not(.overline):not(.picker-label) { margin: 13px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.55; }
+    .case-source { margin-top: 13px; padding: 8px 10px; border: 1px solid #526357; border-radius: 8px; color: var(--mint); font-size: .72rem; }
+    .atlas-panel .reference-mini { margin: 22px 0; }
+    .atlas-panel .picker-label { margin-top: 4px; }
+    .atlas-methods { margin: 47px 0 65px; }
+    .atlas-map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .atlas-map-tile { overflow: hidden; border: 1px solid #43564a; border-radius: 13px; background: #1b2823; }
+    .atlas-map-tile.picked { border-color: var(--lime); box-shadow: 0 0 0 2px #d9f36a33; }
+    .atlas-map-tile a { display: block; }
+    .atlas-map-tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+    .atlas-map-tile div { padding: 11px 13px 13px; }
+    .atlas-map-tile strong, .atlas-map-tile small { display: block; }
+    .atlas-map-tile strong { font-size: .86rem; }
+    .atlas-map-tile small { margin-top: 5px; color: var(--muted); font-size: .7rem; }
+    .atlas-note { margin: 17px 0 0; padding: 17px 19px; border: 1px solid #46594f; border-radius: 12px; color: var(--muted); background: #1a2521; font-size: .8rem; line-height: 1.6; }
+    .atlas-note strong { color: var(--ink); }
+    @media (max-width: 800px) { .atlas-hero, .atlas-stage { grid-template-columns: 1fr; } .case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .atlas-map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .atlas-hero { padding-top: 39px; } .case-grid { gap: 8px; } .case-card-copy { padding: 9px; } .case-card-copy strong { font-size: .77rem; } .case-card-copy small { font-size: .6rem; } .case-tag { font-size: .54rem; padding: 5px; } .atlas-stage { padding: 9px; } .atlas-map-grid { gap: 8px; } .atlas-map-tile div { padding: 9px; } .atlas-map-tile small { font-size: .62rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="gallery.html" aria-label="Cashew Anomaly Lab home"><span class="brand-mark">◉</span><span>INDUSTRIAL ANOMALY LAB</span></a>
+      <div class="nav-links"><a class="top-link" href="gallery.html">OVERVIEW</a><a class="top-link" href="#cases">IMAGES</a><a class="top-link nav-optional" href="gallery.html#pipeline">PIPELINE</a><a class="top-link" href="gallery.html#result-summary">RESULTS</a></div>
+    </nav>
+  </div>
+  <main class="wrap">
+    <header class="atlas-hero">
+      <div><p class="overline">VISUAL ATLAS / VISA CATEGORIES</p><h1>Different products.<br><em>Same seven lenses.</em></h1></div>
+      <p>Explore selected held-out images from Cashew, Capsules, and Candle. Choose an image to compare the original, its dataset reference, and all seven algorithm maps.</p>
+    </header>
+    <section id="cases" aria-labelledby="cases-title">
+      <div class="atlas-meta"><span>08 TEST IMAGES</span><span>07 METHODS EACH</span><span>ONE NORMAL CONTROL</span></div>
+      <div class="section-top"><div><p class="overline">CHOOSE A TEST CASE</p><h2 id="cases-title">Look closer at the defect.</h2></div><p class="section-note">These images were selected for clear visual examples. They are not a representative performance sample.</p></div>
+      <div class="case-grid" aria-label="Select a held-out test image">
+        <button class="case-card" type="button" data-case="chip" aria-pressed="true"><img src="site-assets/method-gallery/chip/input.png" alt="Cashew with a lower surface chip"><span class="case-card-copy"><span><strong>Surface chip</strong><small>bad/035.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="edge_chip" aria-pressed="false"><img src="site-assets/method-gallery/edge_chip/input.png" alt="Cashew with a chip along its lower-left edge"><span class="case-card-copy"><span><strong>Edge chip</strong><small>bad/032.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="center_hole" aria-pressed="false"><img src="site-assets/method-gallery/center_hole/input.png" alt="Cashew with a hole near the middle"><span class="case-card-copy"><span><strong>Center hole</strong><small>bad/041.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="abrasion" aria-pressed="false"><img src="site-assets/method-gallery/abrasion/input.png" alt="Cashew with an upper surface abrasion"><span class="case-card-copy"><span><strong>Upper abrasion</strong><small>bad/037.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="joined" aria-pressed="false"><img src="site-assets/method-gallery/joined/input.png" alt="Two cashews joined in one shape"><span class="case-card-copy"><span><strong>Joined shape</strong><small>bad/094.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="normal" aria-pressed="false"><img src="site-assets/method-gallery/normal/input.png" alt="Normal cashew test image"><span class="case-card-copy"><span><strong>Normal control</strong><small>good/006.JPG</small></span><span class="case-tag normal">NORMAL</span></span></button>
+        <button class="case-card" type="button" data-case="capsules_bubble" aria-pressed="false"><img src="site-assets/method-gallery/capsules_bubble/input.png" alt="Capsules with annotated bubble and surface defects"><span class="case-card-copy"><span><strong>Capsules · surface defects</strong><small>bad/057.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+        <button class="case-card" type="button" data-case="candle_wax" aria-pressed="false"><img src="site-assets/method-gallery/candle_wax/input.png" alt="Candle with melted wax marked on the lower-right disk"><span class="case-card-copy"><span><strong>Candle · wax melt</strong><small>bad/097.JPG</small></span><span class="case-tag">DEFECT</span></span></button>
+      </div>
+    </section>
+    <section class="atlas-inspector" id="inspect" aria-labelledby="inspect-title">
+      <div class="section-top"><div><p class="overline">IMAGE INSPECTOR</p><h2 id="inspect-title">Surface chip</h2></div><p class="section-note" id="inspect-summary">A visible chip near the lower center of the cashew.</p></div>
+      <div class="atlas-stage">
+        <div><div class="reveal" id="reveal" style="--reveal:50%"><img id="focus-original" src="site-assets/method-gallery/chip/input.png" alt="Surface chip original test image"><div class="reveal-layer"><img id="focus-heatmap" src="site-assets/method-gallery/chip/knn.png" alt="k-NN heatmap for the surface chip image"></div><span class="reveal-label reveal-label-left">MODEL MAP</span><span class="reveal-label reveal-label-right">ORIGINAL</span><span class="reveal-divider" aria-hidden="true"></span><span class="reveal-handle" aria-hidden="true">‹ &nbsp; ›</span><input id="reveal-range" type="range" min="0" max="100" value="50" aria-label="Reveal model map over original image"></div><div class="reveal-caption"><span>Drag across the image to inspect the map</span><output id="reveal-value" for="reveal-range">50% map</output></div></div>
+        <div class="atlas-panel"><p class="overline">ONE IMAGE / SEVEN ALGORITHMS</p><h3 id="focus-title">Surface chip <span>×</span> k-NN</h3><p id="focus-description">k-NN scores each patch by its distance to the closest normal patch.</p><span class="case-source" id="case-source">DATASET IMAGE · bad/035.JPG</span><div class="reference-mini"><img id="focus-reference" src="site-assets/method-gallery/chip/reference.png" alt="Dataset mask on the surface chip image"><div><strong>Dataset reference</strong><span id="reference-label">The defect is marked in red.</span></div></div><p class="picker-label">SWITCH THE ALGORITHM</p><div class="method-picker" aria-label="Choose an anomaly scoring method"><button type="button" class="method-option" data-method="knn" aria-pressed="true">k-NN</button><button type="button" class="method-option" data-method="pca" aria-pressed="false">PCA</button><button type="button" class="method-option" data-method="kmeans" aria-pressed="false">K-means</button><button type="button" class="method-option" data-method="mahalanobis" aria-pressed="false">Mahalanobis</button><button type="button" class="method-option" data-method="isolation_forest" aria-pressed="false">Isolation Forest</button><button type="button" class="method-option" data-method="one_class_svm" aria-pressed="false">One-Class SVM</button><button type="button" class="method-option" data-method="gmm" aria-pressed="false">GMM</button></div></div>
+      </div>
+    </section>
+    <section class="atlas-methods" aria-labelledby="all-methods-title"><div class="section-top"><div><p class="overline">FULL COMPARISON</p><h2 id="all-methods-title">Every view of this image.</h2></div><p class="section-note">The original and ground truth stay fixed while the seven maps reveal how each method responds.</p></div><div class="atlas-map-grid" id="atlas-map-grid"></div><p class="atlas-note"><strong>How to read these:</strong> Bright regions indicate higher anomaly scores within a method. Colors are scaled separately for each method across the saved examples, so compare locations rather than color intensity between methods. Cashew maps use MobileNetV2 features fitted on 64 normal images; Capsules and Candle maps use their saved DINO benchmark detectors. These selected examples illustrate model responses and are not the full test-set benchmark. See the <a href="gallery.html#result-summary">measured results</a> for all 150 test images per category.</p></section>
+  </main>
+  <footer class="wrap"><span>INDUSTRIAL ANOMALY LAB · VISA CATEGORIES</span><a href="gallery.html">Back to project overview ↗</a></footer>
+  <script>
+    const cases = {
+      chip: {name:'Surface chip', source:'bad/035.JPG', summary:'A visible chip near the lower center of the cashew.', normal:false},
+      edge_chip: {name:'Edge chip', source:'bad/032.JPG', summary:'A bite-shaped break along the lower-left edge.', normal:false},
+      center_hole: {name:'Center hole', source:'bad/041.JPG', summary:'A puncture close to the middle of the surface.', normal:false},
+      abrasion: {name:'Upper abrasion', source:'bad/037.JPG', summary:'A scuffed patch on the upper-right side.', normal:false},
+      joined: {name:'Joined shape', source:'bad/094.JPG', summary:'Two cashew forms create an unusual joined silhouette.', normal:false},
+      normal: {name:'Normal control', source:'good/006.JPG', summary:'A held-out normal image with no annotated defect.', normal:true},
+      capsules_bubble: {name:'Capsules surface defects', source:'bad/057.JPG', summary:'Several capsules are annotated for bubbles, discoloration, scratches, leaks, or misshapes.', normal:false},
+      candle_wax: {name:'Wax melted out of a candle', source:'bad/097.JPG', summary:'Wax is missing along the lower-left edge of the lower-right candle disk.', normal:false}
+    };
+    const methods = {
+      knn:['k-NN','Nearest normal patch','k-NN scores each patch by its distance to the closest normal patch.'],
+      pca:['PCA','Reconstruction error','PCA highlights patches it cannot reconstruct well from normal features.'],
+      kmeans:['K-means','Nearest normal cluster','K-means scores distance to the nearest normal feature cluster.'],
+      mahalanobis:['Mahalanobis','Position-aware distance','Mahalanobis compares a patch with normal features at the same image location.'],
+      isolation_forest:['Isolation Forest','Random-partition score','Isolation Forest marks patches isolated by random partitions.'],
+      one_class_svm:['One-Class SVM','Normal-boundary margin','One-Class SVM scores distance outside a learned normal feature boundary.'],
+      gmm:['GMM','Normal-mixture likelihood','GMM gives higher anomaly scores to patches with low normal-mixture likelihood.']
+    };
+    let activeCase = 'chip'; let activeMethod = 'knn';
+    const views = [['input','Original image','Held-out dataset input'],['reference','Ground truth','Dataset defect mask'],...Object.entries(methods).map(([id,info])=>[id,info[0],info[1]])];
+    const grid = document.getElementById('atlas-map-grid');
+    views.forEach(([id,name,description])=>{const tile=document.createElement('article');tile.className='atlas-map-tile';tile.dataset.view=id;const link=document.createElement('a');link.target='_blank';link.rel='noopener';const image=document.createElement('img');image.loading='lazy';link.append(image);const copy=document.createElement('div');const title=document.createElement('strong');title.textContent=name;const note=document.createElement('small');note.textContent=description;copy.append(title,note);tile.append(link,copy);grid.append(tile);});
+    function imageUrl(view){return `site-assets/method-gallery/${activeCase}/${view}.png`;}
+    function renderMethod(){const info=methods[activeMethod];document.getElementById('focus-title').innerHTML=`${cases[activeCase].name} <span>×</span> ${info[0]}`;document.getElementById('focus-description').textContent=info[2];const map=document.getElementById('focus-heatmap');map.src=imageUrl(activeMethod);map.alt=`${info[0]} anomaly map for ${cases[activeCase].name}`;document.querySelectorAll('[data-method]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.method===activeMethod)));document.querySelectorAll('.atlas-map-tile').forEach(tile=>tile.classList.toggle('picked',tile.dataset.view===activeMethod));}
+    function renderCase(){const data=cases[activeCase];document.querySelectorAll('[data-case]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.case===activeCase)));document.getElementById('inspect-title').textContent=data.name;document.getElementById('inspect-summary').textContent=data.summary;document.getElementById('case-source').textContent=`DATASET IMAGE · ${data.source}`;const original=document.getElementById('focus-original');original.src=imageUrl('input');original.alt=`${data.name} original test image`;const reference=document.getElementById('focus-reference');reference.src=imageUrl('reference');reference.alt=data.normal?'Normal control image with no defect mask':`Dataset mask on ${data.name}`;document.getElementById('reference-label').textContent=data.normal?'No defect mask for this normal test image.':'The defect is marked in red.';document.querySelectorAll('.atlas-map-tile').forEach(tile=>{const view=tile.dataset.view;const url=imageUrl(view);tile.querySelector('a').href=url;const image=tile.querySelector('img');image.src=url;image.alt=view==='input'?`${data.name} original image`:view==='reference'?`${data.name} dataset reference`:`${methods[view][0]} anomaly map for ${data.name}`;});renderMethod();}
+    document.querySelectorAll('[data-case]').forEach(button=>button.addEventListener('click',()=>{activeCase=button.dataset.case;renderCase();document.getElementById('inspect').scrollIntoView({behavior:'smooth',block:'start'});}));
+    document.querySelectorAll('[data-method]').forEach(button=>button.addEventListener('click',()=>{activeMethod=button.dataset.method;renderMethod();}));
+    const range=document.getElementById('reveal-range');range.addEventListener('input',()=>{document.getElementById('reveal').style.setProperty('--reveal',`${range.value}%`);document.getElementById('reveal-value').textContent=`${range.value}% map`;});
+    renderCase();
+  </script>
+</body>
+</html>

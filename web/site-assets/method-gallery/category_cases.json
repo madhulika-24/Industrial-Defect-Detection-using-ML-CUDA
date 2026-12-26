@@ -1,0 +1,20 @@
+[
+  {
+    "id": "capsules_bubble",
+    "category": "capsules",
+    "label": "Capsule surface defects",
+    "defect": "bubble, discoloration, scratch, leak, or misshape",
+    "source": "test/bad/057.JPG",
+    "encoder": "Frozen DINO ViT-S/8",
+    "fit_model": "artifacts/capsules/model.joblib"
+  },
+  {
+    "id": "candle_wax",
+    "category": "candle",
+    "label": "Wax melted out of candle",
+    "defect": "wax melted out of the candle",
+    "source": "test/bad/097.JPG",
+    "encoder": "Frozen DINO ViT-S/8",
+    "fit_model": "artifacts/candle/model.joblib"
+  }
+]

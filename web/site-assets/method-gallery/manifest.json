@@ -1,0 +1,86 @@
+{
+  "feature_extractor": "ImageNet-pretrained MobileNetV2, 28x28 patches",
+  "normal_fit_images": 64,
+  "note": "Visual demonstration; separate from the DINO benchmark in the report.",
+  "methods": [
+    {
+      "id": "knn",
+      "name": "k-NN",
+      "description": "Distance to the closest normal patch"
+    },
+    {
+      "id": "pca",
+      "name": "PCA",
+      "description": "Patch reconstruction error"
+    },
+    {
+      "id": "kmeans",
+      "name": "K-means",
+      "description": "Distance to the nearest normal cluster"
+    },
+    {
+      "id": "mahalanobis",
+      "name": "Mahalanobis",
+      "description": "Position-aware distance from normal patches"
+    },
+    {
+      "id": "isolation_forest",
+      "name": "Isolation Forest",
+      "description": "Outlier score from random partitions"
+    },
+    {
+      "id": "one_class_svm",
+      "name": "One-Class SVM",
+      "description": "Distance from the normal feature boundary"
+    },
+    {
+      "id": "gmm",
+      "name": "GMM",
+      "description": "Low likelihood under a normal-patch mixture"
+    }
+  ],
+  "cases": [
+    {
+      "id": "chip",
+      "label": "Surface chip",
+      "source": "bad/035.JPG",
+      "ground_truth": "Ground-truth defect mask",
+      "normal": false
+    },
+    {
+      "id": "edge_chip",
+      "label": "Edge chip",
+      "source": "bad/032.JPG",
+      "ground_truth": "Ground-truth defect mask",
+      "normal": false
+    },
+    {
+      "id": "center_hole",
+      "label": "Center hole",
+      "source": "bad/041.JPG",
+      "ground_truth": "Ground-truth defect mask",
+      "normal": false
+    },
+    {
+      "id": "abrasion",
+      "label": "Upper abrasion",
+      "source": "bad/037.JPG",
+      "ground_truth": "Ground-truth defect mask",
+      "normal": false
+    },
+    {
+      "id": "joined",
+      "label": "Joined shape",
+      "source": "bad/094.JPG",
+      "ground_truth": "Ground-truth defect mask",
+      "normal": false
+    },
+    {
+      "id": "normal",
+      "label": "Normal test image",
+      "source": "good/006.JPG",
+      "ground_truth": "Normal reference \u00b7 no defect mask",
+      "normal": true
+    }
+  ]
+}

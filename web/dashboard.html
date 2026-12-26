@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid Industrial Defect Detection Using Machine Learning and CUDA-Accelerated Parallel Computing</title>
+<link rel="stylesheet" href="site-assets/site.css">
+<style>
+h1{font-size:clamp(2rem,4vw,3.2rem)} h2{margin:0 0 14px}
+section{margin:44px 0;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+label{display:grid;gap:6px;color:var(--muted);font-size:.82rem}
+select,input,button{font:inherit;width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink)}
+button{cursor:pointer;background:var(--lime);color:#182016;font-weight:700}
+button.alt{background:var(--panel-2);color:var(--ink)} button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+figure{margin:0} figure img{width:100%;border-radius:10px;display:block} figcaption{color:var(--muted);font-size:.8rem;margin-top:6px}
+.graphs{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))} .graphs img{background:#fff}
+.scroll{overflow-x:auto;margin-top:12px} table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+#verdict{font-size:1.5rem;font-weight:700;margin:16px 0 0} .bad{color:#ff8f7e} .good{color:var(--mint)}
+.note{color:var(--muted);font-size:.85rem;line-height:1.6}
+.bar{height:8px;background:var(--lime);border-radius:4px;min-width:2px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap"><nav class="topbar" aria-label="Main navigation">
+<a class="brand" href="dashboard.html"><span class="brand-mark">◉</span><span>INDUSTRIAL ANOMALY LAB</span></a>
+<div class="nav-links"><a class="top-link" href="#inspect">Inspect</a> <a class="top-link" href="#speed">CPU and GPU</a> <a class="top-link" href="#examples">Examples</a> <a class="top-link" href="#graphs">Results</a> <a class="top-link" href="gallery.html">Original lab</a></div></nav></div>
+<main class="wrap">
+<h1>Hybrid Industrial Defect Detection Using Machine Learning and CUDA-Accelerated Parallel Computing</h1>
+<p class="note">DINO patch features with seven scorers and an ensemble, combined with a CUDA/CPU statistical detector.</p>
+
+<section id="inspect"><h2>Inspect an image</h2>
+<div class="box"><div class="form">
+<label>Image<input type="file" id="file" accept="image/*"></label>
+<label>Category<select id="dataset"></select></label>
+<label>Detection mode<select id="mode"><option value="hybrid">Hybrid</option><option value="ml">ML</option><option value="stat">CPU/CUDA</option></select></label>
+<label id="mWrap">Algorithm<select id="method"></select></label>
+<label id="bWrap">Compute backend<select id="backend"><option value="auto">Automatic</option></select></label>
+<label id="aWrap">ML weight: <output id="aOut">0.5</output><input type="range" id="alpha" min="0" max="1" step="0.05" value="0.5"></label>
+<button id="run">Detect defects</button><button id="cmp" class="alt">Compare algorithms</button>
+</div>
+<p id="msg" class="note" role="status"></p></div>
+<p id="verdict" aria-live="polite"></p><p id="detail" class="note"></p>
+<div class="grid" id="out"></div><div class="grid" id="compare"></div>
+</section>
+
+<section id="speed"><h2>CPU and GPU performance</h2>
+<p class="note">Times the statistical pipeline on your uploaded image, one scale, median of 5 runs. Only backends present on this machine appear.</p>
+<button id="bench" class="alt" style="width:auto">Run benchmark</button><div class="scroll" id="live"></div>
+<h3>Recorded earlier: original CUDA project, RTX 3050 Laptop</h3><p class="note">Precomputed, from the walkthrough notebook. Not this machine or this code.</p><div class="scroll" id="recorded"></div>
+</section>
+
+<section id="examples"><h2>Precomputed examples</h2>
+<p class="note" id="exNote"></p>
+<div class="box"><div class="form"><label>Example<select id="case"></select></label></div></div><div class="grid" id="gallery"></div>
+</section>
+
+<section id="graphs"><h2>Recorded experimental results</h2>
+<p class="note">Precomputed by the original experiments. No hybrid results have been measured yet.</p>
+<div class="grid graphs" id="charts"></div><div id="tables"></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const fig=(src,cap)=>{const f=el('figure'),i=el('img');i.src=src;i.alt=cap;i.loading='lazy';f.append(i,el('figcaption',cap));return f};
+function table(rows){const t=el('table'),h=t.insertRow();if(!rows.length)return t;
+ Object.keys(rows[0]).forEach(k=>h.append(el('th',k.replaceAll('_',' '))));
+ rows.forEach(r=>{const tr=t.insertRow();Object.values(r).forEach(v=>{const n=Number(v);tr.insertCell().textContent=v===''||v==null?'—':(!Number.isNaN(n)&&!Number.isInteger(n))?n.toFixed(3):v})});return t}
+async function api(url,body){let r;try{r=await fetch(url,body?{method:'POST',body}:{})}catch{throw Error('Backend not reachable. Start it with: python -m backend.app')}
+ const j=await r.json().catch(()=>({error:'Server error '+r.status+'. Check the terminal running the backend.'}));if(!r.ok)throw Error(j.error);return j}
+function form(){const f=$('file').files[0];if(!f)throw Error('Choose an image first.');const d=new FormData();d.append('image',f);
+ ['dataset','mode','method','backend','alpha'].forEach(k=>d.append(k,$(k).value));return d}
+function clear(){['verdict','detail','out','compare'].forEach(i=>$(i).replaceChildren())}
+async function busy(btn,fn){btn.disabled=true;$('msg').textContent='Working…';try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message}finally{btn.disabled=false}}
+$('run').onclick=()=>busy($('run'),async()=>{clear();const r=await api('/api/detect',form());
+ $('verdict').textContent=r.defective?'Defective':'No defect found';$('verdict').className=r.defective?'bad':'good';
+ $('detail').textContent=`Anomaly score ${r.score.toFixed(3)} (threshold ${r.threshold.toFixed(3)}), ${r.boxes.length} region(s)`+(r.backend?`, ${r.backend} backend, ${r.ms.toFixed(2)} ms`:'');
+ $('out').append(fig(r.input,'Original'),fig(r.heatmap,'Heatmap'),fig(r.mask,'Predicted mask'),fig(r.overlay,'Overlay'))});
+$('cmp').onclick=()=>busy($('cmp'),async()=>{clear();const rows=await api('/api/compare',form());
+ rows.forEach(r=>$('compare').append(fig(r.heatmap,`${r.method}: ${r.score.toFixed(3)} / ${r.threshold.toFixed(3)}, ${r.defective?'defective':'normal'}`)));
+ $('detail').textContent='Score / threshold per algorithm. Scores from different algorithms are not on a common scale.'});
+$('bench').onclick=async()=>{const b=$('bench'),out=$('live');b.disabled=true;out.textContent='Running…';
+ try{const rows=await api('/api/benchmark',form()),max=Math.max(...rows.map(r=>r.ms));const t=table(rows);
+  [...t.rows].slice(1).forEach((tr,i)=>{const d=el('div',null,'bar');d.style.width=(rows[i].ms/max*220)+'px';tr.insertCell().append(d)});
+  out.replaceChildren(t);if(!rows.some(r=>r.backend==='cuda'))out.append(el('p','No CUDA library found. Build it with: python cuda/build.py','note'))}
+ catch(e){out.textContent=e.message}finally{b.disabled=false}};
+function sync(){const m=$('mode').value;$('mWrap').hidden=m==='stat';$('cmp').hidden=m==='stat';$('bWrap').hidden=m==='ml';$('aWrap').hidden=m!=='hybrid';clear()}
+$('mode').onchange=sync;$('alpha').oninput=()=>$('aOut').value=$('alpha').value;sync();
+['dataset','method','file'].forEach(i=>$(i).addEventListener('change',clear));
+api('/api/status').then(s=>{Object.entries(s.datasets).forEach(([d,ok])=>$('dataset').add(new Option(d+(ok?'':' (not trained)'),d)));
+ s.methods.forEach(m=>$('method').add(new Option(m.replaceAll('_',' '),m)));$('method').value='ensemble';
+ s.backends.forEach(b=>$('backend').add(new Option(b,b)));
+ if(!Object.values(s.datasets).some(Boolean))$('msg').textContent='No trained models yet. Add a dataset under data/ and run: python -m backend.cli train <category>'}).catch(e=>$('msg').textContent=e.message);
+const G='site-assets/method-gallery/';
+Promise.all(['manifest.json','category_cases.json'].map(f=>api(G+f))).then(([m,cats])=>{
+ const cases=[...m.cases.map(c=>({...c,label:'Cashew: '+c.label,note:`Precomputed visual demo, ${m.feature_extractor}, ${m.normal_fit_images} normal images. Not the DINO benchmark.`})),
+  ...cats.map(c=>({...c,label:`${c.category}: ${c.label}`,note:`Precomputed, ${c.encoder}.`}))];
+ cases.forEach((c,i)=>$('case').add(new Option(c.label,i)));
+ $('case').onchange=()=>{const c=cases[$('case').value];$('exNote').textContent=c.note;
+  $('gallery').replaceChildren(...[['input','Input'],['reference','Reference'],...m.methods.map(x=>[x.id,x.name])].map(([id,name])=>{const f=fig(`${G}${c.id}/${id}.png`,name);f.firstChild.onerror=()=>f.remove();return f}))};
+ $('case').onchange()}).catch(e=>$('exNote').textContent=e.message);
+['image_ranking','pixel_localization','threshold_precision_recall','category_metrics'].forEach(n=>$('charts').append(fig(`reports/graphs/${n}.svg`,n.replaceAll('_',' '))));
+api('/api/results').then(all=>Object.entries(all).forEach(([name,rows])=>{
+ if(['benchmark_sandbox_cpu.csv','preserved/cuda_accuracy.csv','preserved/graphs/category_comparison.csv'].includes(name))return;
+ if(name.endsWith('cuda_benchmark.csv')){$('recorded').append(table(rows));return}
+ const d=el('details'),w=el('div',null,'scroll');w.append(table(rows));d.append(el('summary',name),w);$('tables').append(d)})).catch(e=>$('tables').textContent=e.message);
+</script></body></html>

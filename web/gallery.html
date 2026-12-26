@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101716">
+  <title>Cashew Anomaly Lab · Hybrid Industrial Defect Detection</title>
+  <link rel="stylesheet" href="site-assets/site.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Cashew Anomaly Lab home"><span class="brand-mark">◉</span><span>INDUSTRIAL ANOMALY LAB</span></a>
+      <div class="nav-links"><a class="top-link" href="dashboard.html">DASHBOARD</a><a class="top-link nav-optional" href="#project">AIMS</a><a class="top-link nav-optional" href="#pipeline">PIPELINE</a><a class="top-link" href="#method-gallery">IMAGE LAB</a><a class="top-link" href="images.html">MORE IMAGES</a><a class="top-link" href="#compare-results">RESULTS</a><a class="top-link" href="#category-comparison">CATEGORIES</a></div>
+    </nav>
+  </div>
+
+  <header class="wrap hero" id="top">
+    <div>
+      <div class="kicker"><span class="live-dot"></span> Visual inspection · VisA / Cashew</div>
+      <h1>Spotting what<br>doesn’t look <em>right.</em></h1>
+      <p class="lede">Train on normal cashews, find unusual regions, and compare seven unsupervised methods. One clear surface-chip test image anchors every visual comparison.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#method-gallery">Start exploring <span aria-hidden="true">↓</span></a>
+        <a class="button" href="images.html">View six test images <span aria-hidden="true">↗</span></a>
+        
+      </div>
+    </div>
+    <div class="hero-visual">
+      <span class="image-tag">One image · two views</span>
+      <div class="hero-pair"><figure><img src="site-assets/method-gallery/chip/input.png" alt="Held-out cashew image with a visible surface chip"><figcaption>TEST IMAGE</figcaption></figure><figure><img src="site-assets/method-gallery/chip/knn.png" alt="k-NN heatmap of the same surface-chip image"><figcaption>k-NN MAP</figcaption></figure></div>
+      <span class="image-index">SAME SOURCE · DIFFERENT VIEW</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" aria-label="Run summary">
+      <article class="stat"><span class="stat-label">HELD-OUT TEST</span><span class="stat-value">150</span><span class="stat-detail">50 normal · 100 anomalous</span></article>
+      <article class="stat"><span class="stat-label">METHODS COMPARED</span><span class="stat-value">07</span><span class="stat-detail">shared frozen DINO features</span></article>
+      <article class="stat"><span class="stat-label">TOP IMAGE AUROC</span><span class="stat-value">0.862</span><span class="stat-detail">PCA reconstruction</span></article>
+      <article class="stat"><span class="stat-label">TOP PIXEL AP</span><span class="stat-value">0.782</span><span class="stat-detail">k-NN localization map</span></article>
+    </section>
+
+    <section class="overview" id="project" aria-labelledby="project-title">
+      <div class="section-top"><div><p class="overline">PROJECT AIMS</p><h2 id="project-title">Learn normal. Find the unusual.</h2></div><p class="section-note">The aim is to inspect cashew images without training on defect examples.</p></div>
+      <div class="goal-grid">
+        <article class="goal-card"><span>01 / LEARN</span><h3>Model normal appearance</h3><p>Fit seven unsupervised detectors using features from normal cashew training images only.</p></article>
+        <article class="goal-card"><span>02 / LOCATE</span><h3>Show where defects may be</h3><p>Turn patch anomaly scores into a heatmap so a user can inspect the region behind an image-level alert.</p></article>
+        <article class="goal-card"><span>03 / COMPARE</span><h3>Measure useful differences</h3><p>Compare image ranking, pixel localization, and validation-selected precision and recall on the held-out test set.</p></article>
+      </div>
+    </section>
+
+    <section class="pipeline" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="section-top"><div><p class="overline">PIPELINE ARCHITECTURE</p><h2 id="pipeline-title">From normal images to defect maps.</h2></div><p class="section-note">One frozen feature extractor feeds every method; only the anomaly scoring rule changes.</p></div>
+      <div class="pipeline-flow" role="list">
+        <article class="pipeline-step" role="listitem"><b>01 / DATA</b><h3>VisA Cashew</h3><p>450 normal training images. The separate test set has 50 normal and 100 anomalous images with defect masks.</p></article>
+        <article class="pipeline-step" role="listitem"><b>02 / SPLIT</b><h3>Normal-only fit</h3><p>360 normal images fit the detectors; 90 normal images form the validation split.</p></article>
+        <article class="pipeline-step" role="listitem"><b>03 / ENCODE</b><h3>Frozen DINO ViT-S/8</h3><p>Resize to 224 × 224, then extract a 28 × 28 grid of patch features without fine-tuning.</p></article>
+        <article class="pipeline-step" role="listitem"><b>04 / SCORE</b><h3>Seven methods</h3><p>k-NN, PCA, K-means, Mahalanobis, Isolation Forest, One-Class SVM, and GMM score each patch.</p></article>
+        <article class="pipeline-step" role="listitem"><b>05 / EVALUATE</b><h3>Alert + heatmap</h3><p>Max patch score gives the image alert; upsampled scores make the map. Test labels and masks measure AUROC and AP.</p></article>
+      </div>
+      <p class="pipeline-note">The image alert threshold comes from the 99th percentile of normal validation scores. Test defects and masks are used for evaluation only.</p>
+    </section>
+
+    <section class="method-gallery" id="method-gallery" aria-labelledby="method-gallery-title">
+      <div class="section-top">
+        <div><p class="overline">SIDE-BY-SIDE MAPS</p><h2 id="method-gallery-title">One image. Seven ML methods.</h2></div>
+        <p class="section-note">Switch methods on the same held-out surface-chip image, then drag the divider to compare each map with the original. Open the grid to see them all together.</p>
+      </div>
+      <div class="method-shell">
+        <div class="featured-case"><img src="site-assets/method-gallery/chip/input.png" alt="The selected surface-chip test image"><div><strong>Featured held-out image: surface chip</strong><span>Selected for its visible defect. One source image and mask are used for all seven illustrative maps.</span></div></div>
+        <p class="method-caveat">These visual maps use MobileNetV2 patch features fitted on 64 normal images because the DINO checkpoint was unavailable for this display run. The measured results below use DINO features and all 150 test images. Colors are normalized within each method across the saved examples; compare highlighted locations, not color intensity between methods.</p>
+        <div class="focus-stage">
+          <div class="reveal-panel">
+            <div class="reveal" id="reveal" style="--reveal: 50%">
+              <img id="focus-original" src="site-assets/method-gallery/chip/input.png" alt="Surface-chip Cashew test image">
+              <div class="reveal-layer"><img id="focus-heatmap" src="site-assets/method-gallery/chip/knn.png" alt="k-NN heatmap for surface-chip Cashew test image"></div>
+              <span class="reveal-label reveal-label-left">MODEL MAP</span><span class="reveal-label reveal-label-right">ORIGINAL</span>
+              <span class="reveal-divider" aria-hidden="true"></span><span class="reveal-handle" aria-hidden="true">‹ &nbsp; ›</span>
+              <input id="reveal-range" type="range" min="0" max="100" value="50" aria-label="Reveal model heatmap over original test image">
+            </div>
+            <div class="reveal-caption"><span>Drag across the image to reveal the model map</span><output id="reveal-value" for="reveal-range">50% map</output></div>
+          </div>
+          <div class="focus-controls">
+            <p class="overline">INSPECTION VIEW</p>
+            <h3 id="focus-title">Surface chip <span>×</span> k-NN</h3>
+            <p id="focus-description">k-NN scores each patch by its distance to the closest normal patch.</p>
+            <div class="reference-mini"><img id="focus-reference" src="site-assets/method-gallery/chip/reference.png" alt="Ground-truth defect mask for surface chip"><div><strong>Dataset reference</strong><span id="focus-reference-label">The marked defect appears in red.</span></div></div>
+            <p class="picker-label">SWITCH THE ALGORITHM</p>
+            <div class="method-picker" aria-label="Choose an anomaly scoring method">
+              <button type="button" class="method-option" data-focus-method="knn" aria-pressed="true">k-NN</button>
+              <button type="button" class="method-option" data-focus-method="pca" aria-pressed="false">PCA</button>
+              <button type="button" class="method-option" data-focus-method="kmeans" aria-pressed="false">K-means</button>
+              <button type="button" class="method-option" data-focus-method="mahalanobis" aria-pressed="false">Mahalanobis</button>
+              <button type="button" class="method-option" data-focus-method="isolation_forest" aria-pressed="false">Isolation Forest</button>
+              <button type="button" class="method-option" data-focus-method="one_class_svm" aria-pressed="false">One-Class SVM</button>
+              <button type="button" class="method-option" data-focus-method="gmm" aria-pressed="false">GMM</button>
+            </div>
+          </div>
+        </div>
+        <details class="all-maps" id="all-maps">
+          <summary><span>View all seven maps side by side</span><span aria-hidden="true">↗</span></summary>
+        <div class="method-grid">
+          <article class="method-tile"><a data-view="input" href="site-assets/method-gallery/chip/input.png" target="_blank" rel="noopener"><img data-image="input" src="site-assets/method-gallery/chip/input.png" alt="Cashew test image with a surface chip"></a><div class="method-tile-copy"><h3>Test image</h3><p>Same source image for every model</p></div></article>
+          <article class="method-tile"><a data-view="reference" href="site-assets/method-gallery/chip/reference.png" target="_blank" rel="noopener"><img data-image="reference" src="site-assets/method-gallery/chip/reference.png" alt="Ground-truth mask on the surface-chip cashew image"></a><div class="method-tile-copy"><h3>Ground truth</h3><p id="reference-note">Dataset defect mask in red</p></div></article>
+          <article class="method-tile"><a data-view="knn" href="site-assets/method-gallery/chip/knn.png" target="_blank" rel="noopener"><img data-image="knn" src="site-assets/method-gallery/chip/knn.png" alt="k-NN anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>k-NN</h3><p>Nearest normal patch</p></div></article>
+          <article class="method-tile"><a data-view="pca" href="site-assets/method-gallery/chip/pca.png" target="_blank" rel="noopener"><img data-image="pca" src="site-assets/method-gallery/chip/pca.png" alt="PCA anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>PCA</h3><p>Reconstruction error</p></div></article>
+          <article class="method-tile"><a data-view="kmeans" href="site-assets/method-gallery/chip/kmeans.png" target="_blank" rel="noopener"><img data-image="kmeans" src="site-assets/method-gallery/chip/kmeans.png" alt="K-means anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>K-means</h3><p>Distance to a normal cluster</p></div></article>
+          <article class="method-tile"><a data-view="mahalanobis" href="site-assets/method-gallery/chip/mahalanobis.png" target="_blank" rel="noopener"><img data-image="mahalanobis" src="site-assets/method-gallery/chip/mahalanobis.png" alt="Mahalanobis anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>Mahalanobis</h3><p>Position-aware distance</p></div></article>
+          <article class="method-tile"><a data-view="isolation_forest" href="site-assets/method-gallery/chip/isolation_forest.png" target="_blank" rel="noopener"><img data-image="isolation_forest" src="site-assets/method-gallery/chip/isolation_forest.png" alt="Isolation Forest anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>Isolation Forest</h3><p>Random-partition outlier score</p></div></article>
+          <article class="method-tile"><a data-view="one_class_svm" href="site-assets/method-gallery/chip/one_class_svm.png" target="_blank" rel="noopener"><img data-image="one_class_svm" src="site-assets/method-gallery/chip/one_class_svm.png" alt="One-Class SVM anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>One-Class SVM</h3><p>Normal-boundary margin</p></div></article>
+          <article class="method-tile"><a data-view="gmm" href="site-assets/method-gallery/chip/gmm.png" target="_blank" rel="noopener"><img data-image="gmm" src="site-assets/method-gallery/chip/gmm.png" alt="GMM anomaly heatmap over the same surface-chip cashew image"></a><div class="method-tile-copy"><h3>GMM</h3><p>Low normal-mixture likelihood</p></div></article>
+        </div>
+        </details>
+        <div class="gallery-next"><div><strong>See more held-out cases</strong><span>Five clear defects and one normal control, each shown with all seven methods.</span></div><a class="button primary" href="images.html">Open image gallery <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="result-story" id="result-summary" aria-labelledby="result-summary-title">
+      <div class="section-top"><div><p class="overline">KEY RESULTS</p><h2 id="result-summary-title">What the benchmark actually shows.</h2></div><p class="section-note">These figures come from the full 150-image DINO test run, not the selected display image.</p></div>
+      <div class="result-story-grid">
+        <article class="result-story-card"><small>IMAGE SCREENING / PCA</small><strong>0.862</strong><h3>Image AUROC</h3><p>PCA ranks defective images best overall here, with image average precision of 0.928.</p></article>
+        <article class="result-story-card"><small>DEFECT LOCALIZATION / k-NN</small><strong>0.782</strong><h3>Pixel average precision</h3><p>k-NN has the highest pixel AP of the seven methods on this test set.</p></article>
+        <article class="result-story-card"><small>OPERATING POINT / PCA</small><strong>51 / 100</strong><h3>Defects detected</h3><p>At the normal-validation threshold, PCA finds 51 anomalous images with 0.962 precision. Recall remains the main limitation.</p></article>
+      </div>
+    </section>
+
+    <section class="result-explorer" id="compare-results" aria-labelledby="compare-title">
+      <div class="section-top"><div><p class="overline">RESULT EXPLORER</p><h2 id="compare-title">Put two methods head to head.</h2></div><p class="section-note">Measured on the same 150-image DINO test run. Every bar uses the same 0 to 1 scale.</p></div>
+      <div class="compare-shell">
+        <div class="compare-controls"><label>METHOD A<select id="compare-a"><option value="knn">k-NN</option><option value="pca" selected>PCA</option><option value="kmeans">K-means</option><option value="isolation_forest">Isolation Forest</option><option value="mahalanobis">Mahalanobis</option><option value="one_class_svm">One-Class SVM</option><option value="gmm">GMM</option></select></label><span class="compare-vs">VS</span><label>METHOD B<select id="compare-b"><option value="knn" selected>k-NN</option><option value="pca">PCA</option><option value="kmeans">K-means</option><option value="isolation_forest">Isolation Forest</option><option value="mahalanobis">Mahalanobis</option><option value="one_class_svm">One-Class SVM</option><option value="gmm">GMM</option></select></label></div>
+        <div id="metric-comparison" class="metric-comparison" aria-live="polite"></div>
+        <p class="compare-insight" id="compare-insight"></p>
+      </div>
+    </section>
+    <script id="metrics-data" type="application/json">[{"id":"knn","name":"k-NN","image_auroc":0.8406,"image_ap":0.9119812250748591,"pixel_auroc":0.9958313891548172,"pixel_ap":0.7822611945665526,"precision":0.9411764705882353,"recall":0.48},{"id":"pca","name":"PCA","image_auroc":0.8618,"image_ap":0.9278833738206389,"pixel_auroc":0.9955813817221945,"pixel_ap":0.7385974244770585,"precision":0.9622641509433962,"recall":0.51},{"id":"kmeans","name":"K-means","image_auroc":0.8148000000000001,"image_ap":0.8863602771650452,"pixel_auroc":0.9941714346229114,"pixel_ap":0.7197372960072594,"precision":0.9565217391304348,"recall":0.44},{"id":"isolation_forest","name":"Isolation Forest","image_auroc":0.5062,"image_ap":0.6942948650497384,"pixel_auroc":0.9151419824008863,"pixel_ap":0.06842782135470435,"precision":0.8,"recall":0.04},{"id":"mahalanobis","name":"Mahalanobis","image_auroc":0.7746000000000001,"image_ap":0.8730538520799903,"pixel_auroc":0.9734564764803972,"pixel_ap":0.3695870836958524,"precision":1.0,"recall":0.2},{"id":"one_class_svm","name":"One-Class SVM","image_auroc":0.5189999999999999,"image_ap":0.6831752513183096,"pixel_auroc":0.11001841186254988,"pixel_ap":0.00591007856771031,"precision":1.0,"recall":0.01},{"id":"gmm","name":"GMM","image_auroc":0.5574,"image_ap":0.6974194805619491,"pixel_auroc":0.9038359536391494,"pixel_ap":0.20329355164940158,"precision":0.6,"recall":0.03}]</script>
+
+    <section class="results" id="results" aria-labelledby="results-title">
+      <div class="section-top">
+        <div><p class="overline">MEASURED RESULTS</p><h2 id="results-title">One test set. Three ways to read it.</h2></div>
+        <p class="section-note">AUROC and average precision compare ranking. Precision and recall show what happens at a selected operating threshold.</p>
+      </div>
+      <div class="results-shell">
+        <div class="chart-area">
+          <article class="chart-card chart-panel" id="panel-image">
+            <div class="chart-heading"><div><h3>Image-level ranking</h3><p>How well each method separates defective and normal images.</p></div><span class="chart-chip">n = 150 images</span></div>
+            <a class="chart-link" href="reports/graphs/image_ranking.svg" target="_blank" rel="noopener"><img src="reports/graphs/image_ranking.svg" alt="Image AUROC and average precision for seven methods; PCA ranks first"></a>
+            <p class="chart-summary">PCA has the highest image AUROC (0.862) and average precision (0.928). k-NN is close behind at 0.841 and 0.912.</p>
+          </article>
+          <article class="chart-card chart-panel" id="panel-pixel">
+            <div class="chart-heading"><div><h3>Pixel-level localization</h3><p>How well each map ranks defect pixels above normal pixels.</p></div><span class="chart-chip">up to 300k sampled pixels</span></div>
+            <a class="chart-link" href="reports/graphs/pixel_localization.svg" target="_blank" rel="noopener"><img src="reports/graphs/pixel_localization.svg" alt="Pixel AUROC and average precision for seven methods; k-NN has the highest average precision"></a>
+            <p class="chart-summary">k-NN has the highest pixel AP (0.782), while its pixel AUROC is nearly tied with PCA. AP helps show the effect of sparse defect pixels.</p>
+          </article>
+          <article class="chart-card chart-panel" id="panel-threshold">
+            <div class="chart-heading"><div><h3>Threshold operating point</h3><p>Precision and recall at the 99th-percentile normal-validation threshold.</p></div><span class="chart-chip">target FPR = 1%</span></div>
+            <a class="chart-link" href="reports/graphs/threshold_precision_recall.svg" target="_blank" rel="noopener"><img src="reports/graphs/threshold_precision_recall.svg" alt="Precision and recall for seven methods at the validation-selected threshold"></a>
+            <p class="chart-summary">PCA catches 51 of 100 defects; k-NN catches 48. Both keep false alarms low, but miss about half of the anomalous images at this threshold.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="comparison" aria-labelledby="comparison-title">
+      <div class="section-top">
+        <div><p class="overline">SIDE-BY-SIDE</p><h2 id="comparison-title">Method scorecard</h2></div>
+        <p class="section-note">Values are from the same Cashew test split. Higher is better for each ranking metric.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Method</th><th scope="col">Image AUROC</th><th scope="col">Image AP</th><th scope="col">Pixel AUROC</th><th scope="col">Pixel AP</th></tr></thead>
+          <tbody>
+            <tr data-result-method="pca"><td>PCA</td><td class="best">0.862</td><td class="best">0.928</td><td>0.996</td><td>0.739</td></tr>
+            <tr data-result-method="knn"><td>k-NN</td><td>0.841</td><td>0.912</td><td class="best">0.996</td><td class="best">0.782</td></tr>
+            <tr data-result-method="kmeans"><td>K-means</td><td>0.815</td><td>0.886</td><td>0.994</td><td>0.720</td></tr>
+            <tr data-result-method="mahalanobis"><td>Mahalanobis</td><td>0.775</td><td>0.873</td><td>0.973</td><td>0.370</td></tr>
+            <tr data-result-method="gmm"><td>GMM</td><td>0.557</td><td>0.697</td><td>0.904</td><td>0.203</td></tr>
+            <tr data-result-method="one_class_svm"><td>One-Class SVM</td><td>0.519</td><td>0.683</td><td>0.110</td><td>0.006</td></tr>
+            <tr data-result-method="isolation_forest"><td>Isolation Forest</td><td>0.506</td><td>0.694</td><td>0.915</td><td>0.068</td></tr>
+          </tbody>
+        </table>
+        <div class="table-foot"><span>Positive image prevalence baseline for AP: 0.667</span><span>Cashew run · no Cashew ensemble result</span></div>
+      </div>
+    </section>
+
+    <section class="results" id="category-comparison" aria-labelledby="category-comparison-title">
+      <div class="section-top">
+        <div><p class="overline">CROSS-CATEGORY RESULTS</p><h2 id="category-comparison-title">The strongest method changes by product.</h2></div>
+        <p class="section-note">Seven shared individual methods were compared on official VisA splits. Cashew uses its existing 150-image run; Capsules and Candle use new 160- and 200-image runs.</p>
+      </div>
+      <div class="result-story-grid">
+        <article class="result-story-card"><small>CASHEW / PCA</small><strong>0.862</strong><h3>Image AUROC</h3><p>Best image ranking among the seven shared individual methods; pixel AP is 0.739.</p></article>
+        <article class="result-story-card"><small>CAPSULES / k-NN</small><strong>0.795</strong><h3>Image AUROC</h3><p>Pixel AUROC is 0.985 and pixel AP is 0.416. At the validation threshold, recall is 0%.</p></article>
+        <article class="result-story-card"><small>CANDLE / MAHALANOBIS</small><strong>0.925</strong><h3>Image AUROC</h3><p>Pixel AUROC is 0.982, while pixel AP is 0.092 and threshold recall is 10%.</p></article>
+      </div>
+      <div class="chart-card" style="margin-top:20px;padding:20px">
+        <h3>Method comparison across all three categories</h3>
+        <a class="chart-link" href="reports/graphs/category_metrics.svg" target="_blank" rel="noopener"><img src="reports/graphs/category_metrics.svg" alt="Image AUROC, image average precision, pixel AUROC and pixel average precision for seven methods across Cashew, Capsules and Candle"></a>
+        <p class="chart-summary">Each category has a different image-level leader. Pixel average precision also varies considerably, especially for the Capsule and Candle categories.</p>
+      </div>
+      <div class="chart-card" style="margin-top:20px;padding:20px">
+        <h3>Validation threshold and ensemble extension</h3>
+        <div class="result-story-grid">
+          <a class="chart-link" href="reports/graphs/category_threshold_tradeoff.svg" target="_blank" rel="noopener"><img src="reports/graphs/category_threshold_tradeoff.svg" alt="Precision and recall at the validation-selected threshold for the strongest image-ranking method in each category"></a>
+          <a class="chart-link" href="reports/graphs/ensemble_extension.svg" target="_blank" rel="noopener"><img src="reports/graphs/ensemble_extension.svg" alt="Image and pixel AUROC comparison of the ensemble with the best individual method for Capsules and Candle"></a>
+        </div>
+        <p class="chart-summary">The validation-calibrated ensemble did not beat the strongest individual method on image AUROC in either new category. The 99th-percentile normal-validation threshold is an operating point, not a guarantee of test recall.</p>
+        <p class="fine-print"><a href="reports/graphs/category_comparison.csv" download>Download per-method metrics (CSV)</a>. All results use a single seeded split and do not show variation across random seeds.</p>
+      </div>
+    </section>
+
+    <section class="sample" aria-labelledby="sample-title">
+      <div>
+        <p class="overline">WHAT THE HEATMAP MEANS</p>
+        <h2 id="sample-title">A map is a clue, not a verdict.</h2>
+        <p>The detector scores patches against normal examples. The red reference mask marks the actual chip. A bright heatmap region shows where a method found unusual features, and the two may differ.</p>
+        <p class="fine-print">The visual maps above come from the MobileNetV2 demo. The benchmark figures use DINO and sampled test pixels; the two runs are kept separate.</p>
+      </div>
+      <a class="sample-figure" href="site-assets/method-gallery/chip/reference.png" target="_blank" rel="noopener" aria-label="Open the featured image with its ground-truth defect mask"><img src="site-assets/method-gallery/chip/reference.png" alt="Ground-truth defect mask on the featured surface-chip image"></a>
+    </section>
+  </main>
+
+  <footer class="wrap"><span>INDUSTRIAL ANOMALY LAB · VISA CASHEW</span></footer>
+
+
+  <script>
+    const methodInfo = {
+      knn: ['k-NN', 'k-NN scores each patch by its distance to the closest normal patch.'],
+      pca: ['PCA', 'PCA highlights patches it cannot reconstruct well from normal features.'],
+      kmeans: ['K-means', 'K-means scores distance to the nearest normal feature cluster.'],
+      mahalanobis: ['Mahalanobis', 'Mahalanobis compares a patch with normal features at the same image location.'],
+      isolation_forest: ['Isolation Forest', 'Isolation Forest marks patches that are isolated by its random partitions.'],
+      one_class_svm: ['One-Class SVM', 'One-Class SVM scores distance outside a learned normal feature boundary.'],
+      gmm: ['GMM', 'GMM gives higher anomaly scores to patches with low normal-mixture likelihood.']
+    };
+    const activeCase = 'chip';
+    let activeMethod = 'knn';
+    const range = document.getElementById('reveal-range');
+    range.addEventListener('input', () => {
+      document.getElementById('reveal').style.setProperty('--reveal', `${range.value}%`);
+      document.getElementById('reveal-value').textContent = `${range.value}% map`;
+    });
+    function showMethod(methodId) {
+      if (!methodInfo[methodId]) return;
+      activeMethod = methodId;
+      document.querySelectorAll('.method-option').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.focusMethod === methodId)));
+      document.getElementById('focus-title').innerHTML = `Surface chip <span>×</span> ${methodInfo[methodId][0]}`;
+      document.getElementById('focus-description').textContent = methodInfo[methodId][1];
+      const image = document.getElementById('focus-heatmap');
+      image.src = `site-assets/method-gallery/${activeCase}/${methodId}.png`;
+      image.alt = `${methodInfo[methodId][0]} anomaly heatmap for the surface-chip image`;
+      document.querySelectorAll('.method-tile').forEach(tile => tile.classList.toggle('picked', tile.querySelector(`[data-view="${methodId}"]`) !== null));
+    }
+    document.querySelectorAll('.method-option').forEach(button => button.addEventListener('click', () => showMethod(button.dataset.focusMethod)));
+    const measured = JSON.parse(document.getElementById('metrics-data').textContent);
+    const measuredById = Object.fromEntries(measured.map(row => [row.id, row]));
+    const comparisonMetrics = [
+      ['image_auroc', 'Image AUROC', 'Defect ranking'],
+      ['image_ap', 'Image AP', 'Defect ranking'],
+      ['pixel_auroc', 'Pixel AUROC', 'Localization'],
+      ['pixel_ap', 'Pixel AP', 'Localization'],
+      ['precision', 'Precision', 'Validation threshold'],
+      ['recall', 'Recall', 'Validation threshold']
+    ];
+    function renderComparison() {
+      const a = measuredById[document.getElementById('compare-a').value];
+      const b = measuredById[document.getElementById('compare-b').value];
+      const host = document.getElementById('metric-comparison');
+      host.replaceChildren();
+      comparisonMetrics.forEach(([key, label, group]) => {
+        const row = document.createElement('div');
+        row.className = 'metric-row';
+        const labelEl = document.createElement('div');
+        labelEl.className = 'metric-name';
+        labelEl.innerHTML = `<strong>${label}</strong><small>${group}</small>`;
+        const bars = document.createElement('div');
+        bars.className = 'metric-bars';
+        for (const [method, cls] of [[a, 'metric-a'], [b, 'metric-b']]) {
+          const line = document.createElement('div');
+          line.className = `metric-line ${cls}`;
+          const value = Math.max(0, Math.min(1, method[key]));
+          line.innerHTML = `<span class="metric-method">${method.name}</span><div class="metric-track"><span style="width:${(value * 100).toFixed(2)}%"></span></div><b>${value.toFixed(3)}</b>`;
+          bars.append(line);
+        }
+        row.append(labelEl, bars);
+        host.append(row);
+      });
+      const leadImage = a.image_auroc >= b.image_auroc ? a : b;
+      const leadPixel = a.pixel_ap >= b.pixel_ap ? a : b;
+      const imageGap = Math.abs(a.image_auroc - b.image_auroc).toFixed(3);
+      const pixelGap = Math.abs(a.pixel_ap - b.pixel_ap).toFixed(3);
+      const sentence = a.id === b.id ? 'Choose two different methods to compare their measured results.' : leadImage.id === leadPixel.id ? `${leadImage.name} leads this pair on image AUROC by ${imageGap} and pixel AP by ${pixelGap}. These are differences on this test split.` : `${leadImage.name} leads image AUROC by ${imageGap}; ${leadPixel.name} leads pixel AP by ${pixelGap}. The better method depends on the task.`;
+      document.getElementById('compare-insight').textContent = sentence;
+      document.querySelectorAll('[data-result-method]').forEach(tr => tr.classList.toggle('active-row', tr.dataset.resultMethod === a.id || tr.dataset.resultMethod === b.id));
+    }
+    document.getElementById('compare-a').addEventListener('change', renderComparison);
+    document.getElementById('compare-b').addEventListener('change', renderComparison);
+    renderComparison();
+
+  </script>
+</body>
+</html>
